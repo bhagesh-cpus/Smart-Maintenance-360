@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111c2e">
+    <meta name="description" content="Maintenance360 industrial equipment and maintenance management platform">
+    <title>Maintenance360 | Industrial Operations</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark"><i class="bi bi-gear-wide-connected"></i></div>
+            <div class="brand-copy">
+                <span class="brand-name">Maintenance<span>360</span></span>
+                <small>INDUSTRIAL OPERATIONS</small>
+            </div>
+            <button class="sidebar-close" id="closeSidebar" aria-label="Close menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="side-navigation" aria-label="Main navigation">
+            <button class="nav-link active" data-section="dashboard">
+                <i class="bi bi-grid-1x2-fill"></i><span>Overview</span>
+            </button>
+            <button class="nav-link" data-section="equipment">
+                <i class="bi bi-cpu"></i><span>Equipment assets</span>
+                <span class="nav-count" id="sidebarEquipmentCount">—</span>
+            </button>
+            <button class="nav-link" data-section="faults">
+                <i class="bi bi-exclamation-triangle"></i><span>Fault management</span>
+                <span class="nav-count" id="sidebarFaultCount">—</span>
+            </button>
+            <button class="nav-link" data-section="maintenance">
+                <i class="bi bi-clipboard2-check"></i><span>Work orders</span>
+            </button>
+        </nav>
+
+        <div class="workspace-label secondary-label">INSIGHTS</div>
+        <nav class="side-navigation" aria-label="Insights navigation">
+            <button class="nav-link" data-section="dashboard" data-scroll="analytics">
+                <i class="bi bi-bar-chart-line"></i><span>Analytics</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-system-card">
+            <div class="system-card-icon"><i class="bi bi-shield-check"></i></div>
+            <div>
+                <strong>System protection</strong>
+                <small><span class="online-dot"></span> API connection monitored</small>
+            </div>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="profile-avatar">A</div>
+            <div class="profile-details">
+                <strong>Administrator</strong>
+                <small>Operations manager</small>
+            </div>
+            <i class="bi bi-three-dots"></i>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN AREA -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="breadcrumb-area">
+                    <span class="breadcrumb-muted">Workspace</span>
+                    <i class="bi bi-chevron-right"></i>
+                    <strong id="breadcrumbTitle">Overview</strong>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="connection-status" id="systemStatus">
+                    <span class="online-dot"></span>
+                    <span>System online</span>
+                </div>
+                <button class="icon-button" id="refreshButton" title="Refresh data" aria-label="Refresh data">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button class="notification-button" type="button" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                    <span class="notification-indicator"></span>
+                </button>
+                <div class="topbar-avatar">A</div>
+            </div>
+        </header>
+
+        <div class="page-content">
+
+            <!-- DASHBOARD -->
+            <section class="page-section active" id="dashboardSection">
+                <div class="page-heading dashboard-heading">
+                    <div>
+                        <div class="eyebrow">OPERATIONS OVERVIEW</div>
+                        <h1 id="pageTitle">Good to see you, Administrator</h1>
+                        <p>Your facility performance and maintenance activity at a glance.</p>
+                    </div>
+                    <div class="heading-actions">
+                        <button class="secondary-button" id="dashboardRefresh">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                        <button class="primary-button" onclick="showSection('faults')">
+                            <i class="bi bi-plus-lg"></i> Report a fault
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section-intro-row">
+                    <div>
+                        <h2 class="section-title">Operational snapshot</h2>
+                        <p class="section-description">A live overview of your equipment and maintenance operations.</p>
+                    </div>
+                    <span class="updated-label"><i class="bi bi-clock"></i> Live data</span>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Total equipment</span>
+                            <span class="stat-icon blue-icon"><i class="bi bi-cpu"></i></span>
+                        </div>
+                        <div class="stat-value" id="totalEquipment">—</div>
+                        <div class="stat-foot"><span class="stat-foot-neutral">Registered assets</span></div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Total faults</span>
+                            <span class="stat-icon orange-icon"><i class="bi bi-exclamation-triangle"></i></span>
+                        </div>
+                        <div class="stat-value" id="totalFaults">—</div>
+                        <div class="stat-foot"><span class="stat-foot-neutral">Reported incidents</span></div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Open faults</span>
+                            <span class="stat-icon red-icon"><i class="bi bi-activity"></i></span>
+                        </div>
+                        <div class="stat-value" id="pendingFaults">—</div>
+                        <div class="stat-foot"><span class="stat-foot-neutral">Require attention</span></div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Resolved faults</span>
+                            <span class="stat-icon green-icon"><i class="bi bi-check2-circle"></i></span>
+                        </div>
+                        <div class="stat-value" id="resolvedFaults">—</div>
+                        <div class="stat-foot"><span class="stat-foot-neutral">Successfully resolved</span></div>
+                    </article>
+                </div>
+
+                <div class="section-intro-row health-heading">
+                    <div>
+                        <h2 class="section-title">Facility health</h2>
+                        <p class="section-description">Understand the current condition of your operations.</p>
+                    </div>
+                </div>
+
+                <div class="health-grid">
+                    <article class="health-card">
+                        <div class="health-card-top">
+                            <span class="health-icon green-icon"><i class="bi bi-check-circle"></i></span>
+                            <span class="health-caption">Operational</span>
+                        </div>
+                        <strong id="operationalEquipment">—</strong>
+                        <div class="health-progress"><span id="operationalProgress"></span></div>
+                        <small>Equipment running normally</small>
+                    </article>
+                    <article class="health-card">
+                        <div class="health-card-top">
+                            <span class="health-icon orange-icon"><i class="bi bi-tools"></i></span>
+                            <span class="health-caption">Under maintenance</span>
+                        </div>
+                        <strong id="underMaintenance">—</strong>
+                        <div class="health-progress"><span id="maintenanceProgress"></span></div>
+                        <small>Equipment being serviced</small>
+                    </article>
+                    <article class="health-card">
+                        <div class="health-card-top">
+                            <span class="health-icon blue-icon"><i class="bi bi-clipboard-check"></i></span>
+                            <span class="health-caption">Work completion</span>
+                        </div>
+                        <strong id="completionRate">—</strong>
+                        <div class="health-progress"><span id="completionProgress"></span></div>
+                        <small>Maintenance work completed</small>
+                    </article>
+                    <article class="health-card">
+                        <div class="health-card-top">
+                            <span class="health-icon red-icon"><i class="bi bi-calendar-x"></i></span>
+                            <span class="health-caption">Overdue work</span>
+                        </div>
+                        <strong id="overdueMaintenance">—</strong>
+                        <div class="health-progress"><span id="overdueProgress"></span></div>
+                        <small>Work requiring follow-up</small>
+                    </article>
+                </div>
+
+                <div class="analytics-grid" id="analytics">
+                    <article class="panel chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Equipment distribution</h3>
+                                <p>Assets grouped by operational status</p>
+                            </div>
+                            <span class="panel-icon"><i class="bi bi-pie-chart"></i></span>
+                        </div>
+                        <div class="chart-container"><canvas id="equipmentChart"></canvas></div>
+                    </article>
+                    <article class="panel chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Fault priorities</h3>
+                                <p>Reported issues by priority level</p>
+                            </div>
+                            <span class="panel-icon"><i class="bi bi-bar-chart"></i></span>
+                        </div>
+                        <div class="chart-container"><canvas id="faultChart"></canvas></div>
+                    </article>
+                    <article class="panel chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Maintenance status</h3>
+                                <p>Work orders and completion overview</p>
+                            </div>
+                            <span class="panel-icon"><i class="bi bi-graph-up"></i></span>
+                        </div>
+                        <div class="chart-container"><canvas id="maintenanceChart"></canvas></div>
+                    </article>
+                </div>
+
+                <div class="dashboard-bottom-grid">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Maintenance activity</h3>
+                                <p>Current work order summary</p>
+                            </div>
+                            <button class="text-button" onclick="showSection('maintenance')">View work orders <i class="bi bi-arrow-right"></i></button>
+                        </div>
+                        <div class="maintenance-summary-grid">
+                            <div class="summary-metric">
+                                <span>Total work orders</span>
+                                <strong id="totalMaintenance">—</strong>
+                            </div>
+                            <div class="summary-metric">
+                                <span>Completed</span>
+                                <strong class="text-success" id="completedMaintenance">—</strong>
+                            </div>
+                            <div class="summary-metric">
+                                <span>Active</span>
+                                <strong id="activeMaintenance">—</strong>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="panel alerts-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Recent alerts</h3>
+                                <p>Items that may need attention</p>
+                            </div>
+                            <span class="alert-count" id="alertCount">0</span>
+                        </div>
+                        <div id="recentAlerts" class="alerts-list">
+                            <div class="empty-state compact-empty">Loading alerts...</div>
+                        </div>
+                    </article>
+                </div>
+
+                <article class="panel table-panel dashboard-table-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Equipment overview</h3>
+                            <p>Your recently registered equipment</p>
+                        </div>
+                        <button class="text-button" onclick="showSection('equipment')">View all equipment <i class="bi bi-arrow-right"></i></button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table app-table">
+                            <thead>
+                                <tr><th>Equipment</th><th>Category</th><th>Location</th><th>Status</th></tr>
+                            </thead>
+                            <tbody id="recentEquipmentTable">
+                                <tr><td colspan="4" class="table-loading">Loading equipment...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <!-- EQUIPMENT -->
+            <section class="page-section" id="equipmentSection">
+                <div class="page-heading">
+                    <div>
+                        <div class="eyebrow">ASSET MANAGEMENT</div>
+                        <h1>Equipment assets</h1>
+                        <p>Manage, monitor and maintain your facility equipment.</p>
+                    </div>
+                    <button class="primary-button" data-bs-toggle="modal" data-bs-target="#equipmentModal">
+                        <i class="bi bi-plus-lg"></i> Add equipment
+                    </button>
+                </div>
+
+                <div class="compact-stats">
+                    <div class="compact-stat"><span>Total assets</span><strong id="equipmentTotalPage">—</strong></div>
+                    <div class="compact-stat"><span>Operational</span><strong id="equipmentOperationalPage">—</strong></div>
+                    <div class="compact-stat"><span>Under maintenance</span><strong id="equipmentMaintenancePage">—</strong></div>
+                </div>
+
+                <article class="panel table-panel">
+                    <div class="panel-heading equipment-toolbar">
+                        <div>
+                            <h3>Asset register</h3>
+                            <p>Search and manage registered equipment</p>
+                        </div>
+                        <div class="table-tools">
+                            <div class="search-box">
+                                <i class="bi bi-search"></i>
+                                <input type="search" id="equipmentSearch" placeholder="Search equipment..." aria-label="Search equipment">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table app-table">
+                            <thead>
+                                <tr><th>Equipment</th><th>Category</th><th>Location</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="equipmentTable">
+                                <tr><td colspan="5" class="table-loading">Loading equipment...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer"><span id="equipmentTableCount">Equipment records</span></div>
+                </article>
+            </section>
+
+            <!-- FAULT MANAGEMENT -->
+            <section class="page-section" id="faultsSection">
+                <div class="page-heading">
+                    <div>
+                        <div class="eyebrow">INCIDENT MANAGEMENT</div>
+                        <h1>Fault management</h1>
+                        <p>Report equipment issues, monitor priorities and track resolution.</p>
+                    </div>
+                </div>
+
+                <div class="content-two-column">
+                    <article class="panel form-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Report a fault</h3>
+                                <p>Provide details about the equipment issue.</p>
+                            </div>
+                            <span class="panel-icon"><i class="bi bi-clipboard-plus"></i></span>
+                        </div>
+                        <form id="faultForm">
+                            <div class="form-field">
+                                <label for="faultEquipment">Equipment <span>*</span></label>
+                                <select id="faultEquipment" class="form-select" required>
+                                    <option value="">Select equipment</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label for="reporterName">Reported by <span>*</span></label>
+                                <input id="reporterName" class="form-control" type="text" placeholder="Enter your name" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="faultTitle">Fault title <span>*</span></label>
+                                <input id="faultTitle" class="form-control" type="text" placeholder="Example: Machine overheating" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="faultPriority">Priority <span>*</span></label>
+                                <select id="faultPriority" class="form-select" required>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Critical">Critical</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label for="faultDescription">Description <span>*</span></label>
+                                <textarea id="faultDescription" class="form-control" rows="4" placeholder="Describe the issue and any symptoms..." required></textarea>
+                            </div>
+                            <button type="submit" class="primary-button w-100"><i class="bi bi-send"></i> Submit fault report</button>
+                        </form>
+                    </article>
+
+                    <article class="panel table-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Reported faults</h3>
+                                <p>Review and update reported incidents.</p>
+                            </div>
+                            <span class="panel-icon"><i class="bi bi-exclamation-diamond"></i></span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table app-table">
+                                <thead>
+                                    <tr><th>Fault</th><th>Equipment</th><th>Priority</th><th>Status</th><th>Action</th></tr>
+                                </thead>
+                                <tbody id="faultTable">
+                                    <tr><td colspan="5" class="table-loading">Loading faults...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- MAINTENANCE -->
+            <section class="page-section" id="maintenanceSection">
+                <div class="page-heading">
+                    <div>
+                        <div class="eyebrow">MAINTENANCE OPERATIONS</div>
+                        <h1>Work orders</h1>
+                        <p>Schedule service, coordinate technicians and track maintenance progress.</p>
+                    </div>
+                </div>
+
+                <div class="content-two-column">
+                    <article class="panel form-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Create work order</h3>
+                                <p>Schedule maintenance for a reported fault.</p>
+                            </div>
+                            <span class="panel-icon"><i class="bi bi-calendar2-plus"></i></span>
+                        </div>
+                        <form id="maintenanceForm">
+                            <div class="form-field">
+                                <label for="maintenanceFault">Related fault <span>*</span></label>
+                                <select id="maintenanceFault" class="form-select" required>
+                                    <option value="">Select a fault</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label for="technicianName">Technician name <span>*</span></label>
+                                <input id="technicianName" class="form-control" type="text" placeholder="Enter technician name" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="scheduledDate">Scheduled date <span>*</span></label>
+                                <input id="scheduledDate" class="form-control" type="date" required>
+                            </div>
+                            <button type="submit" class="primary-button w-100"><i class="bi bi-calendar-check"></i> Create work order</button>
+                        </form>
+                    </article>
+
+                    <article class="panel table-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Maintenance work orders</h3>
+                                <p>Track technician assignments and work status.</p>
+                            </div>
+                            <span class="panel-icon"><i class="bi bi-wrench-adjustable"></i></span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table app-table">
+                                <thead>
+                                    <tr><th>Work order</th><th>Technician</th><th>Scheduled</th><th>Status</th><th>Action</th></tr>
+                                </thead>
+                                <tbody id="maintenanceTable">
+                                    <tr><td colspan="5" class="table-loading">Loading work orders...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <footer class="app-footer">
+                <span>© 2026 Maintenance360</span>
+                <span>Industrial operations management</span>
+            </footer>
+        </div>
+    </main>
+</div>
+
+<!-- ADD EQUIPMENT MODAL -->
+<div class="modal fade" id="equipmentModal" tabindex="-1" aria-labelledby="equipmentModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content app-modal">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="equipmentModalTitle">Add new equipment</h5>
+                    <p class="modal-subtitle">Register an asset in your facility.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="equipmentForm">
+                <div class="modal-body">
+                    <div class="form-field">
+                        <label for="equipmentName">Equipment name <span>*</span></label>
+                        <input id="equipmentName" class="form-control" type="text" placeholder="Example: CNC Machine" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="equipmentCategory">Category <span>*</span></label>
+                        <input id="equipmentCategory" class="form-control" type="text" placeholder="Example: Manufacturing" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="equipmentLocation">Location <span>*</span></label>
+                        <input id="equipmentLocation" class="form-control" type="text" placeholder="Example: Factory Floor 1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-button" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="primary-button"><i class="bi bi-plus-lg"></i> Add equipment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- UPDATE MAINTENANCE MODAL -->
+<div class="modal fade" id="updateMaintenanceModal" tabindex="-1" aria-labelledby="updateMaintenanceTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content app-modal">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="updateMaintenanceTitle">Update work order</h5>
+                    <p class="modal-subtitle">Record the latest maintenance progress.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="updateMaintenanceForm">
+                <div class="modal-body">
+                    <input type="hidden" id="updateMaintenanceId">
+                    <div class="form-field">
+                        <label for="updateMaintenanceStatus">Work status <span>*</span></label>
+                        <select id="updateMaintenanceStatus" class="form-select" required>
+                            <option value="Assigned">Assigned</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="maintenanceAction">Action taken / work notes</label>
+                        <textarea id="maintenanceAction" class="form-control" rows="4" placeholder="Describe the maintenance work performed..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-button" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="primary-button"><i class="bi bi-check2"></i> Save update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST NOTIFICATIONS -->
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="/static/script.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
